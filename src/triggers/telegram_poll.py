@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from dataclasses import dataclass
 from pathlib import Path
 import time
 import requests
@@ -8,10 +7,11 @@ import shutil
 from src.plugins.exporters.telegram import TelegramExporter
 from src.contracts.schemas import InboundMessage
 
+
 def extract_url(text: str) -> str | None:
     text = text.strip()
-    if text.startswith("/scrape "):
-        return text.removeprefix("/scrape ").strip() or None
+    if text.startswith("/get "):
+        return text.removeprefix("/get ").strip() or None
     if text.startswith(("http://", "https://")):
         return text
     return None
@@ -68,7 +68,9 @@ class TelegramPoller:
             if not text or chat_id != self.allowed_chat_id:
                 continue
 
-            messages.append(InboundMessage(update_id=update_id, chat_id=chat_id, text=text))
+            messages.append(
+                InboundMessage(update_id=update_id, chat_id=chat_id, text=text)
+            )
         return messages
 
     def run_forever(
@@ -83,19 +85,20 @@ class TelegramPoller:
                     url = extract_url(msg.text)
                     if not url:
                         exporter.send_message(
-                            "Gửi link http(s) hoặc /scrape <url> để tải.",
+                            "Gửi link http(s) hoặc /get <url> để tải.",
                         )
                         continue
 
                     exporter.send_message(f"Đang xử lý: {url}")
-                    pdf_path = Path("")
                     try:
                         pdf_path = handle_url(url, msg.update_id)
                         exporter.send_document(pdf_path)
                     except Exception as exc:
                         exporter.send_message(f"Lỗi: {exc}")
                     finally:
-                        shutil.rmtree(pdf_path, ignore_errors=True)
+                        shutil.rmtree(
+                            Path("runs") / str(msg.update_id), ignore_errors=True
+                        )
             except requests.RequestException as exc:
                 print(f"[poll-warn] {exc}", flush=True)
                 time.sleep(3)

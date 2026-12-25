@@ -2,6 +2,7 @@ from pathlib import Path
 import requests
 from typing import Optional
 
+
 class TelegramExporter:
     def __init__(self, bot_token: str, chat_id: str, timeout: float = 30.0) -> None:
         self.base_url = f"https://api.telegram.org/bot{bot_token}"

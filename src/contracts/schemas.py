@@ -19,6 +19,7 @@ class ExportResult:
     status_code: Optional[int] = None
     error: Optional[str] = None
 
+
 @dataclass
 class InboundMessage:
     update_id: int

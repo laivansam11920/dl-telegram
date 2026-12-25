@@ -3,8 +3,8 @@ from pathlib import Path
 import img2pdf
 from src.configs import Configs
 
-
 __all__ = ["PdfExporter"]
+
 
 def list_numbered_images(
     img_dir: Path,
@@ -24,7 +24,7 @@ class PdfExporter:
     def export_from_dir(img_dir: Path, out_pdf: Path) -> Path:
 
         try:
-            paths:list[Path] = list_numbered_images(img_dir)
+            paths: list[Path] = list_numbered_images(img_dir)
 
             if not paths:
                 raise ValueError(f"No numbered images found in {img_dir}")

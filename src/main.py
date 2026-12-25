@@ -22,7 +22,9 @@ def run_scrape_job(url: str, run_id: int) -> Path:
     try:
         for idx, img_url in enumerate(allow_urls):
             out_file = img_dir / f"{idx}.{Configs.TYPE_FORMAT}"
-            result: ExportResult = exporter.try_download(img_url, out=out_file, referer=url)
+            result: ExportResult = exporter.try_download(
+                img_url, out=out_file, referer=url
+            )
             if not result.ok:
                 print(f"[fail] {img_url} -> {result.error}", flush=True)
     finally:
