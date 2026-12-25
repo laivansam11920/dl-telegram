@@ -1,13 +1,13 @@
 from pathlib import Path
 
-from src.configs import Configs
-from src.plugins.collectors.playwright_dom import PlaywrightDom
-from src.plugins.exporters.http_file import HttpFileExporter
-from src.plugins.exporters.pdf import PdfExporter
-from src.plugins.exporters.telegram import TelegramExporter
-from src.plugins.filters.ext_filter import ImageExtensionFilter
-from src.triggers.telegram_poll import TelegramPoller
-from src.utils.app.logger import console
+from dl_bot.configs import Configs
+from dl_bot.plugins.collectors.playwright_dom import PlaywrightDom
+from dl_bot.plugins.exporters.http_file import HttpFileExporter
+from dl_bot.plugins.exporters.pdf import PdfExporter
+from dl_bot.plugins.exporters.telegram import TelegramExporter
+from dl_bot.plugins.filters.ext_filter import ImageExtensionFilter
+from dl_bot.triggers.telegram_poll import TelegramPoller
+from dl_bot.utils.app.logger import console
 
 
 def run_scrape_job(url: str, run_id: int) -> Path:

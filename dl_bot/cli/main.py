@@ -1,10 +1,10 @@
-# src/cli/main.py
+# dl_bot/cli/main.py
 import argparse
 from pathlib import Path
 from typing import Optional
 
-from src.utils.app.logger import console
-from src.cli.dl_telegram import dl_telegram
+from dl_bot.utils.app.logger import console
+from dl_bot.cli.dl_telegram import dl_telegram
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -20,8 +20,12 @@ def build_parser() -> argparse.ArgumentParser:
     # Lệnh: get <url> [--fast] [--out file.pdf]
     p_scrape = sub.add_parser("get", help="Cào ảnh từ 1 URL và xuất PDF")
     p_scrape.add_argument("url", help="URL trang cần cào ảnh")
-    p_scrape.add_argument("--fast", "-f", action="store_true", help="Dùng HTML parser thay vì Playwright")
-    p_scrape.add_argument("-o", "--out", default="runs/out.pdf", help="Đường dẫn file PDF đầu ra")
+    p_scrape.add_argument(
+        "--fast", "-f", action="store_true", help="Dùng HTML parser thay vì Playwright"
+    )
+    p_scrape.add_argument(
+        "-o", "--out", default="runs/out.pdf", help="Đường dẫn file PDF đầu ra"
+    )
     p_scrape.add_argument(
         "--cleanup-pdf",
         action="store_true",
@@ -30,27 +34,24 @@ def build_parser() -> argparse.ArgumentParser:
 
     return parser
 
+
 def dl(
-        url: str,
-        out: Optional[str] = None,
-        cleanup_pdf: bool = False,
-        *args,
-        **kwargs
+    url: str, out: Optional[str] = None, cleanup_pdf: bool = False, *args, **kwargs
 ) -> None:
 
     if not url:
         raise ValueError("Missing URL")
 
-    from src.configs import Configs
+    from dl_bot.configs import Configs
 
     if not Configs.TELEGRAM_BOT_TOKEN or not Configs.TELEGRAM_CHAT_ID:
         raise ValueError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID")
 
-    from src.plugins.exporters.pdf import PdfExporter
-    from src.plugins.exporters.http_file import HttpFileExporter
-    from src.plugins.exporters.telegram import TelegramExporter
-    from src.plugins.collectors.playwright_dom import PlaywrightDom
-    from src.plugins.filters.ext_filter import ImageExtensionFilter
+    from dl_bot.plugins.exporters.pdf import PdfExporter
+    from dl_bot.plugins.exporters.http_file import HttpFileExporter
+    from dl_bot.plugins.exporters.telegram import TelegramExporter
+    from dl_bot.plugins.collectors.playwright_dom import PlaywrightDom
+    from dl_bot.plugins.filters.ext_filter import ImageExtensionFilter
 
     from uuid import uuid4
 
@@ -59,7 +60,8 @@ def dl(
 
     pdf_path = Path(out) if out is not None else work_dir / "out.pdf"
 
-    if kwargs.get("fast", False): ...
+    if kwargs.get("fast", False):
+        ...
 
     img_urls = PlaywrightDom().collect_image_urls(url)
     allow_urls, _ = ImageExtensionFilter().filter_urls(img_urls)
@@ -89,7 +91,9 @@ def dl(
         if cleanup_pdf:
             pdf_path.unlink(missing_ok=True)
         import shutil
+
         shutil.rmtree(work_dir, ignore_errors=True)
+
 
 def main() -> None:
 
@@ -99,8 +103,11 @@ def main() -> None:
         dl_telegram()
         console.info("Bot is already for using")
     elif args.command == "get":
-        console.info(f"Crawling data with {args.url} | fast={args.fast} | out={args.out}")
+        console.info(
+            f"Crawling data with {args.url} | fast={args.fast} | out={args.out}"
+        )
         dl(args.url, out=args.out, cleanup_pdf=args.cleanup_pdf)
+
 
 if __name__ == "__main__":
     main()

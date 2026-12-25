@@ -2,7 +2,8 @@ from pathlib import Path
 import requests
 from typing import Optional
 
-from src.utils.app.logger import console
+from dl_bot.utils.app.logger import console
+
 
 class TelegramExporter:
     def __init__(self, bot_token: str, chat_id: str, timeout: float = 30.0) -> None:

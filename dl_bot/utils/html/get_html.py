@@ -2,7 +2,7 @@ import os
 import requests
 from typing import Optional
 
-from src.contracts.types import HTML
+from dl_bot.contracts.types import HTML
 
 __all__ = ["get_html"]
 

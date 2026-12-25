@@ -2,7 +2,7 @@
 from collections.abc import Iterable, Sequence
 from urllib.parse import urlparse
 
-from src.configs import Configs
+from dl_bot.configs import Configs
 
 
 class ImageExtensionFilter:

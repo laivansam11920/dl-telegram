@@ -4,8 +4,8 @@ from typing import Optional
 from urllib.parse import urljoin
 from playwright.sync_api import Page, Response, sync_playwright
 
-from src.contracts.schemas import CollectorOptions
-from src.contracts.types import JS
+from dl_bot.contracts.schemas import CollectorOptions
+from dl_bot.contracts.types import JS
 
 __all__ = ["PlaywrightDom"]
 
@@ -20,7 +20,7 @@ SCROLL_SCRIPT: JS = """async () => {
 
 EXTRACT_DOM_SCRIPT: JS = """(selector) => {
     const root = document.querySelector(selector) || document;
-    const attrs = ['currentSrc', 'data-src', 'data-original', 'data-lazy-src', 'src'];
+    const attrs = ['currentSrc', 'data-dl_bot', 'data-original', 'data-lazy-dl_bot', 'dl_bot'];
     const out = [];
 
     for (const img of root.querySelectorAll('img')) {
@@ -29,7 +29,7 @@ EXTRACT_DOM_SCRIPT: JS = """(selector) => {
             const val = (attr === 'currentSrc' ? img.currentSrc : img.getAttribute(attr)) || '';
             const trimmed = val.trim();
             if (!trimmed || trimmed.startsWith('data:')) continue;
-            if (attr === 'currentSrc' && (img.dataset.src || img.dataset.original)) {
+            if (attr === 'currentSrc' && (img.dataset.dl_bot || img.dataset.original)) {
                 continue;
             }
             picked = trimmed;

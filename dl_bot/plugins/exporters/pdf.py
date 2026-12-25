@@ -2,8 +2,8 @@ import shutil
 from pathlib import Path
 import img2pdf
 
-from src.configs import Configs
-from src.utils.app.logger import console
+from dl_bot.configs import Configs
+from dl_bot.utils.app.logger import console
 
 __all__ = ["PdfExporter"]
 

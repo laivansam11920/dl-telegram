@@ -2,8 +2,8 @@ from pathlib import Path
 import requests
 from typing import Optional
 
-from src.contracts.schemas import ExportResult
-from src.utils.app.logger import console
+from dl_bot.contracts.schemas import ExportResult
+from dl_bot.utils.app.logger import console
 
 
 class HttpFileExporter:

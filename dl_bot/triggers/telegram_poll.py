@@ -5,9 +5,9 @@ import time
 import requests
 import shutil
 
-from src.plugins.exporters.telegram import TelegramExporter
-from src.contracts.schemas import InboundMessage
-from src.utils.app.logger import console
+from dl_bot.plugins.exporters.telegram import TelegramExporter
+from dl_bot.contracts.schemas import InboundMessage
+from dl_bot.utils.app.logger import console
 
 
 def extract_url(text: str) -> Optional[str]:
