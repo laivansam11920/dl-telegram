@@ -163,6 +163,8 @@ def _ensure_env_file(
     token: Optional[str] = None,
     chat_id: Optional[str] = None,
     prompt_if_missing: bool = True,
+    *args,
+    **kwargs
 ) -> bool:
 
     updates: dict[str, str] = {}
