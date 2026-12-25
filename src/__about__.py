@@ -1,0 +1,6 @@
+__title__ = "dl-telegram"
+__summary__ = "Telegram bot & CLI tool to scrape images to PDF."
+__version__ = "0.1.0"
+__author__ = "Lai Van Sam"
+__url__ = "https://github.com/laivansam11920/dl-telegram"
+__license__ = "MIT"
