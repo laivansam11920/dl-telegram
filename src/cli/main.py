@@ -19,8 +19,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Lệnh: get <url> [--fast] [--out file.pdf]
     p_scrape = sub.add_parser("get", help="Cào ảnh từ 1 URL và xuất PDF")
-    p_scrape.add_argument("url", help="URL trang cần cào ảnh")
-    p_scrape.add_argument("--fast", action="store_true", help="Dùng HTML parser thay vì Playwright")
+    p_scrape.add_argument("url", "-u", help="URL trang cần cào ảnh")
+    p_scrape.add_argument("--fast", "-f", action="store_true", help="Dùng HTML parser thay vì Playwright")
     p_scrape.add_argument("-o", "--out", default="runs/out.pdf", help="Đường dẫn file PDF đầu ra")
     p_scrape.add_argument(
         "--cleanup-pdf",
@@ -30,7 +30,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     return parser
 
-def dl(url: str, out: Optional[str] = None, cleanup_pdf: bool = False) -> None:
+def dl(
+        url: str,
+        out: Optional[str] = None,
+        cleanup_pdf: bool = False,
+        *args,
+        **kwargs
+) -> None:
 
     if not url:
         raise ValueError("Missing URL")
@@ -50,7 +56,10 @@ def dl(url: str, out: Optional[str] = None, cleanup_pdf: bool = False) -> None:
 
     work_dir = Path("runs") / str(uuid4())
     img_dir = work_dir / "imgs"
+
     pdf_path = Path(out) if out is not None else work_dir / "out.pdf"
+
+    if kwargs.get("fast", False): ...
 
     img_urls = PlaywrightDom().collect_image_urls(url)
     allow_urls, _ = ImageExtensionFilter().filter_urls(img_urls)
