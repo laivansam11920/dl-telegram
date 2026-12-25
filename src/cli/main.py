@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Lệnh: get <url> [--fast] [--out file.pdf]
     p_scrape = sub.add_parser("get", help="Cào ảnh từ 1 URL và xuất PDF")
-    p_scrape.add_argument("url", "-u", help="URL trang cần cào ảnh")
+    p_scrape.add_argument("url", help="URL trang cần cào ảnh")
     p_scrape.add_argument("--fast", "-f", action="store_true", help="Dùng HTML parser thay vì Playwright")
     p_scrape.add_argument("-o", "--out", default="runs/out.pdf", help="Đường dẫn file PDF đầu ra")
     p_scrape.add_argument(
