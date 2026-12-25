@@ -2,8 +2,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, computed_field
 from dotenv import load_dotenv, find_dotenv
 
-from datetime import datetime
-
 __all__ = ["Configs"]
 
 load_dotenv(find_dotenv(), override=True)

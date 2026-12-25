@@ -3,6 +3,7 @@ import requests
 from typing import Optional
 
 from src.contracts.schemas import ExportResult
+from src.utils.app.logger import console
 
 
 class HttpFileExporter:
@@ -41,9 +42,11 @@ class HttpFileExporter:
     ) -> ExportResult:
         try:
             saved = self.download(url, out=out, referer=referer)
+            console.info(f"Saved: {out}")
             return ExportResult(url=url, path=saved, ok=True)
         except requests.RequestException as exc:
             code = exc.response.status_code if exc.response is not None else None
+            console.warning(f"Fail: {url} -> {str(exc)}")
             return ExportResult(
                 url=url,
                 path=None,

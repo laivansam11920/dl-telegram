@@ -2,6 +2,7 @@ from pathlib import Path
 import requests
 from typing import Optional
 
+from src.utils.app.logger import console
 
 class TelegramExporter:
     def __init__(self, bot_token: str, chat_id: str, timeout: float = 30.0) -> None:
@@ -17,6 +18,7 @@ class TelegramExporter:
             timeout=self.timeout,
         )
         resp.raise_for_status()
+        console.info(f"Sent message to {self.chat_id}")
 
     def send_document(self, file_path: Path, caption: Optional[str] = None) -> None:
         payload = {"chat_id": self.chat_id}
@@ -31,6 +33,8 @@ class TelegramExporter:
                 timeout=self.timeout,
             )
         resp.raise_for_status()
+        console.info(f"Sent document to {self.chat_id}")
 
     def close(self) -> None:
+        console.warning(f"Closing {self.chat_id}")
         self.session.close()

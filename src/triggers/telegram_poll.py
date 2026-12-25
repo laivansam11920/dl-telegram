@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import Optional
 from pathlib import Path
 import time
 import requests
@@ -6,9 +7,10 @@ import shutil
 
 from src.plugins.exporters.telegram import TelegramExporter
 from src.contracts.schemas import InboundMessage
+from src.utils.app.logger import console
 
 
-def extract_url(text: str) -> str | None:
+def extract_url(text: str) -> Optional[str]:
     text = text.strip()
     if text.startswith("/get "):
         return text.removeprefix("/get ").strip() or None
@@ -22,17 +24,18 @@ class TelegramPoller:
         self,
         bot_token: str,
         allowed_chat_id: str | int,
-        offset_file: Path | None = None,
+        offset_file: Optional[Path] = None,
         timeout: float = 30.0,
     ) -> None:
+
         self.base_url = f"https://api.telegram.org/bot{bot_token}"
         self.allowed_chat_id = str(allowed_chat_id)
         self.offset_file = offset_file
         self.timeout = timeout
         self.session = requests.Session()
-        self.offset: int | None = self._load_offset()
+        self.offset: Optional[int] = self._load_offset()
 
-    def _load_offset(self) -> int | None:
+    def _load_offset(self) -> Optional[int]:
         if self.offset_file and self.offset_file.exists():
             raw = self.offset_file.read_text(encoding="utf-8").strip()
             if raw.isdigit():
@@ -82,7 +85,9 @@ class TelegramPoller:
         while True:
             try:
                 for msg in self.poll_messages(poll_timeout=poll_timeout):
+
                     url = extract_url(msg.text)
+
                     if not url:
                         exporter.send_message(
                             "Gửi link http(s) hoặc /get <url> để tải.",
@@ -93,14 +98,18 @@ class TelegramPoller:
                     try:
                         pdf_path = handle_url(url, msg.update_id)
                         exporter.send_document(pdf_path)
+                        console.info("Successfully sent pdf")
                     except Exception as exc:
                         exporter.send_message(f"Lỗi: {exc}")
+                        console.error(f"[poll-warn] {exc}")
                     finally:
-                        shutil.rmtree(
-                            Path("runs") / str(msg.update_id), ignore_errors=True
-                        )
+                        clean_path: Path = Path("runs") / str(msg.update_id)
+
+                        console.info(f"Cleaning up {str(clean_path)}")
+                        shutil.rmtree(clean_path, ignore_errors=True)
+
             except requests.RequestException as exc:
-                print(f"[poll-warn] {exc}", flush=True)
+                console.error(f"[poll-warn] {exc}")
                 time.sleep(3)
 
     def close(self) -> None:

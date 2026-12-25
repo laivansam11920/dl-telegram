@@ -1,7 +1,9 @@
 import shutil
 from pathlib import Path
 import img2pdf
+
 from src.configs import Configs
+from src.utils.app.logger import console
 
 __all__ = ["PdfExporter"]
 
@@ -32,6 +34,10 @@ class PdfExporter:
             out_pdf.parent.mkdir(parents=True, exist_ok=True)
             pdf_bytes = img2pdf.convert([str(p) for p in paths])
             out_pdf.write_bytes(pdf_bytes)
+
+            console.info(f"Exported {len(paths)} images to {out_pdf}")
+
             return out_pdf
         finally:
+            console.info(f"Cleaning up {img_dir}")
             shutil.rmtree(img_dir)
