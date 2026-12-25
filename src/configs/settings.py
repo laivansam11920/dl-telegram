@@ -9,7 +9,6 @@ load_dotenv(find_dotenv(), override=True)
 
 class Settings(BaseSettings):
 
-    LINK: str = Field(..., alias="LINK")
     DEFAULT_IMAGE_EXTS: tuple[str, ...] = Field(
         (".webp", ".jpg", ".jpeg", ".png", ".gif", ".avif"), alias="DEFAULT_IMAGE_EXTS"
     )
