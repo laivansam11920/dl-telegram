@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = Field(default="", alias="TELEGRAM_BOT_TOKEN")
     TELEGRAM_CHAT_ID: str = Field(default="", alias="TELEGRAM_CHAT_ID")
 
+    RENDER_EXTERNAL_URL: str =  Field(default="", alias="RENDER_EXTERNAL_URL")
+
     model_config = SettingsConfigDict(populate_by_name=True)
 
 
