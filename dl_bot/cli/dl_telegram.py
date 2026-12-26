@@ -19,7 +19,6 @@ def run_scrape_job(url: str, run_id: int) -> Path:
 
     try:
         img_urls = PlaywrightDom().collect_image_urls(url)
-        raise RuntimeError("force fallback to curl_cffi")
     except Exception as e:
         console.error(e)
         img_urls = CurlCffiDOM().collect_image_urls(url)
