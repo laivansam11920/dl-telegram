@@ -2,6 +2,7 @@ from pathlib import Path
 
 from dl_bot.configs import Configs
 from dl_bot.plugins.collectors.playwright_dom import PlaywrightDom
+from dl_bot.plugins.collectors.curl_cffi_dom import CurlCffiDOM
 from dl_bot.plugins.exporters.http_file import HttpFileExporter
 from dl_bot.plugins.exporters.pdf import PdfExporter
 from dl_bot.plugins.exporters.telegram import TelegramExporter
@@ -16,7 +17,13 @@ def run_scrape_job(url: str, run_id: int) -> Path:
     img_dir = work_dir / "imgs"
     pdf_path = work_dir / "out.pdf"
 
-    img_urls = PlaywrightDom().collect_image_urls(url)
+    try:
+        img_urls = PlaywrightDom().collect_image_urls(url)
+        raise RuntimeError("force fallback to curl_cffi")
+    except Exception as e:
+        console.error(e)
+        img_urls = CurlCffiDOM().collect_image_urls(url)
+
     allow_urls, _ = ImageExtensionFilter().filter_urls(img_urls)
 
     exporter = HttpFileExporter()

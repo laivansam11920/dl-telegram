@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dl-telegram"
-version = "0.2.2"
+version = "0.2.3"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -15,6 +15,8 @@ dependencies = [
     "dotenv>=0.9.9",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "curl-cffi>=0.17.1",
+    "bs4>=0.0.2"
 ]
 
 [project.scripts]

@@ -72,6 +72,7 @@ def dl(
     from dl_bot.plugins.exporters.http_file import HttpFileExporter
     from dl_bot.plugins.exporters.telegram import TelegramExporter
     from dl_bot.plugins.collectors.playwright_dom import PlaywrightDom
+    from dl_bot.plugins.collectors.curl_cffi_dom import CurlCffiDOM
     from dl_bot.plugins.filters.ext_filter import ImageExtensionFilter
 
     from uuid import uuid4
@@ -84,7 +85,12 @@ def dl(
     if kwargs.get("fast", False):
         ...
 
-    img_urls = PlaywrightDom().collect_image_urls(url)
+    try:
+        img_urls = PlaywrightDom().collect_image_urls(url)
+    except Exception as e:
+        console.error(e)
+        img_urls = CurlCffiDOM().collect_image_urls(url)
+
     allow_urls, _ = ImageExtensionFilter().filter_urls(img_urls)
 
     exporter = HttpFileExporter()
