@@ -80,7 +80,7 @@ def dl(
     work_dir = Path("runs") / str(uuid4())
     img_dir = work_dir / "imgs"
 
-    pdf_path = Path(out) if out is not None else work_dir / "out.pdf"
+    pdf_path = Path(out) if out is not None else (work_dir / "out.pdf")
 
     if kwargs.get("fast", False):
         ...
@@ -170,7 +170,7 @@ def _ensure_env_file(
     chat_id: Optional[str] = None,
     prompt_if_missing: bool = True,
     *args,
-    **kwargs
+    **kwargs,
 ) -> bool:
 
     updates: dict[str, str] = {}

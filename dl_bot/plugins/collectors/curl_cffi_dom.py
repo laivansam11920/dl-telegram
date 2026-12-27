@@ -97,4 +97,3 @@ class CurlCffiDOM:
             page_url,
             container_selector=self.container_selector,
         )
-

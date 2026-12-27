@@ -5,7 +5,6 @@ from .utils.cronjob.conjob import self_ping
 from .utils.app.flask_cj import create_app
 from .cli.dl_telegram import dl_telegram
 
-
 if __name__ == "__main__":
 
     Thread(target=self_ping, daemon=True).start()

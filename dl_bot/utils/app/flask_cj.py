@@ -1,12 +1,12 @@
 from flask import Flask
 
+
 def create_app() -> Flask:
 
     app = Flask(__name__)
 
-    @app.route('/ping')
+    @app.route("/ping")
     def ping():
-        return 'pong'
+        return "pong"
 
     return app
-
