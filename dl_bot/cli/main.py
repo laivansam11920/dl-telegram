@@ -77,10 +77,10 @@ def dl(
 
     from uuid import uuid4
 
-    work_dir = Path("runs") / str(uuid4())
-    img_dir = work_dir / "imgs"
+    work_dir: Path = Path("runs") / str(uuid4())
+    img_dir: Path = work_dir / "imgs"
 
-    pdf_path = Path(out) if out is not None else (work_dir / "out.pdf")
+    pdf_path: Path = Path(out) if out is not None else (Path("export_pdf") / "out.pdf")
 
     if kwargs.get("fast", False):
         ...
@@ -117,9 +117,11 @@ def dl(
     finally:
         if cleanup_pdf:
             pdf_path.unlink(missing_ok=True)
-        import shutil
 
+        import shutil
         shutil.rmtree(work_dir, ignore_errors=True)
+
+        exporter_t.close()
 
 
 def _parse_env_lines(env_path: Path) -> list[str]:

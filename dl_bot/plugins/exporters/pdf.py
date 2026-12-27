@@ -10,7 +10,8 @@ from dl_bot.utils.app.logger import console
 __all__ = ["PdfExporter"]
 
 
-def _flatten_to_rgb_file(src: Path, out_dir: Path, bg_color=(255, 255, 255)) -> Path:
+def _flatten_to_rgb_file(src: Path, out_dir: Path, bg_color: tuple[int, ...] = (255, 255, 255)) -> Path:
+    #TODO: them quyen chinh sua qua dl-bot --convert-jpeg
     with Image.open(src) as im:
         im = ImageOps.exif_transpose(im)
         has_alpha = im.mode in ("RGBA", "LA") or (
