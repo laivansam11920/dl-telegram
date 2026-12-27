@@ -4,9 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dl-telegram"
-version = "0.2.4"
+version = "0.2.5"
 readme = "README.md"
 requires-python = ">=3.12"
+license = { text = "MIT" }
+description = "Telegram bot that scrapes images from URLs, merges them into PDFs, and cleans up temporary run artifacts automatically."
+
+authors = [
+  { name = "laivansam11920", email = "laivansam11920@gmail.com" }
+]
+
+keywords = ["telegram", "pdf", "download", "cli", "bot", "flask", "render", "cronjob", "img2pdf", "automation"]
+
 dependencies = [
     "requests>=2.31,<3",
     "img2pdf>=0.5",
@@ -25,3 +34,8 @@ dl-bot = "dl_bot.cli.main:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["dl_bot*"]
+
+[project.urls]
+Homepage = "https://github.com/laivansam11920/dl-telegram"
+Repository = "https://github.com/laivansam11920/dl-telegram"
+Issues = "https://github.com/laivansam11920/dl-telegram/issues"
