@@ -7,9 +7,8 @@ from .cli.dl_telegram import dl_telegram
 
 
 if __name__ == "__main__":
-    app = create_app()
 
     Thread(target=self_ping, daemon=True).start()
     Thread(target=dl_telegram, daemon=True).start()
 
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT", 2011)))
+    create_app().run(host="0.0.0.0", port=int(os.getenv("PORT", 2011)))
