@@ -100,8 +100,18 @@ class TelegramPoller:
                         exporter.send_document(pdf_path)
                         console.info("Successfully sent pdf")
                     except Exception as exc:
-                        exporter.send_message(f"Lỗi: {exc}")
-                        console.error(f"[poll-warn] {exc}")
+                        from dl_bot.configs import Configs
+
+                        safe_mes: str = ""
+
+                        if Configs.TELEGRAM_BOT_TOKEN in str(exc):
+                            safe_mes = str(exc).replace(Configs.TELEGRAM_BOT_TOKEN, "")
+
+                        if Configs.TELEGRAM_CHAT_ID in safe_mes:
+                            safe_mes = safe_mes.replace(Configs.TELEGRAM_CHAT_ID, "")
+
+                        exporter.send_message(f"Error: {safe_mes}")
+                        console.error(f"[poll-warn] {safe_mes}")
                     finally:
                         clean_path: Path = Path("runs") / str(msg.update_id)
 
