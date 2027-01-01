@@ -84,7 +84,9 @@ def test_missing_container_selector_falls_back_to_whole_document():
 def test_parse_image_urls_handles_malformed_or_empty_html():
     assert CurlCffiDOM.parse_image_urls("", "https://example.test/") == []
     # An incomplete, unclosed tag is not guaranteed to be recovered by this parser.
-    assert CurlCffiDOM.parse_image_urls("<img src='/a.png'", "https://example.test/") == []
+    assert (
+        CurlCffiDOM.parse_image_urls("<img src='/a.png'", "https://example.test/") == []
+    )
 
 
 @pytest.mark.unit
@@ -100,7 +102,9 @@ def test_get_html_passes_timeout_impersonation_and_optional_referer(monkeypatch)
 
     monkeypatch.setattr(module.cffi_requests, "get", fake_get)
     html = CurlCffiDOM.get_html(
-        "https://example.test", impersonate="chrome124", timeout=12.5,
+        "https://example.test",
+        impersonate="chrome124",
+        timeout=12.5,
         referer="https://referrer.test",
     )
     assert html == "<html>ok</html>"
@@ -125,7 +129,10 @@ def test_get_html_omits_headers_when_referer_is_not_given(monkeypatch):
     monkeypatch.setattr(
         module.cffi_requests,
         "get",
-        lambda url, **kwargs: (captured.update(url=url, **kwargs) or SimpleNamespace(text="ok", raise_for_status=lambda: None)),
+        lambda url, **kwargs: (
+            captured.update(url=url, **kwargs)
+            or SimpleNamespace(text="ok", raise_for_status=lambda: None)
+        ),
     )
     assert CurlCffiDOM.get_html("https://example.test") == "ok"
     assert captured["headers"] is None
@@ -140,20 +147,34 @@ def test_get_html_propagates_http_errors(monkeypatch):
         def raise_for_status(self):
             raise requests.HTTPError("403 Forbidden")
 
-    monkeypatch.setattr(module.cffi_requests, "get", lambda *_args, **_kwargs: FailedResponse())
+    monkeypatch.setattr(
+        module.cffi_requests, "get", lambda *_args, **_kwargs: FailedResponse()
+    )
     with pytest.raises(requests.HTTPError):
         CurlCffiDOM.get_html("https://example.test")
 
 
 @pytest.mark.unit
 def test_collector_uses_constructor_options_and_parser(monkeypatch):
-    collector = CurlCffiDOM(container_selector="#gallery", impersonate="chrome", timeout=8)
-    monkeypatch.setattr(CurlCffiDOM, "get_html", staticmethod(lambda *a, **k: "<html />"))
+    collector = CurlCffiDOM(
+        container_selector="#gallery", impersonate="chrome", timeout=8
+    )
+    monkeypatch.setattr(
+        CurlCffiDOM, "get_html", staticmethod(lambda *a, **k: "<html />")
+    )
     monkeypatch.setattr(
         CurlCffiDOM,
         "parse_image_urls",
-        staticmethod(lambda html, base_url, **kwargs: [html, base_url, kwargs["container_selector"]]),
+        staticmethod(
+            lambda html, base_url, **kwargs: [
+                html,
+                base_url,
+                kwargs["container_selector"],
+            ]
+        ),
     )
     assert collector.collect_image_urls("https://example.test/") == [
-        "<html />", "https://example.test/", "#gallery"
+        "<html />",
+        "https://example.test/",
+        "#gallery",
     ]

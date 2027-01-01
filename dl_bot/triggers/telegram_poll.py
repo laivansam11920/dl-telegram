@@ -4,6 +4,7 @@ from pathlib import Path
 import time
 import requests
 import shutil
+import re
 
 from dl_bot.plugins.exporters.telegram import TelegramExporter
 from dl_bot.contracts.schemas import InboundMessage
@@ -94,24 +95,34 @@ class TelegramPoller:
                         )
                         continue
 
-                    exporter.send_message(f"Đang xử lý: {url}")
+                    exporter.send_message(f"In process: {url}")
                     try:
+
                         pdf_path = handle_url(url, msg.update_id)
                         exporter.send_document(pdf_path)
                         console.info("Successfully sent pdf")
+
                     except Exception as exc:
                         from dl_bot.configs import Configs
 
-                        safe_mes: str = ""
+                        raw = str(exc)
+                        token = (Configs.TELEGRAM_BOT_TOKEN or "").strip()
+                        chat_id = str(Configs.TELEGRAM_CHAT_ID or "").strip()
 
-                        if Configs.TELEGRAM_BOT_TOKEN in str(exc):
-                            safe_mes = str(exc).replace(Configs.TELEGRAM_BOT_TOKEN, "")
+                        safe_mes = re.sub(
+                            r"(https?://api\.telegram\.org/bot)[^/\s:]+",
+                            r"\1<REDACTED>",
+                            raw,
+                        )
 
-                        if Configs.TELEGRAM_CHAT_ID in safe_mes:
-                            safe_mes = safe_mes.replace(Configs.TELEGRAM_CHAT_ID, "")
+                        if token:
+                            safe_mes = safe_mes.replace(token, "<REDACTED>")
+                        if chat_id:
+                            safe_mes = safe_mes.replace(chat_id, "<CHAT_ID>")
 
                         exporter.send_message(f"Error: {safe_mes}")
                         console.error(f"[poll-warn] {safe_mes}")
+
                     finally:
                         clean_path: Path = Path("runs") / str(msg.update_id)
 

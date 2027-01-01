@@ -23,7 +23,14 @@ def test_settings_accept_project_environment_variable_aliases():
 def test_settings_default_image_extensions_are_a_tuple_of_supported_suffixes():
     settings = Settings()
     assert isinstance(settings.DEFAULT_IMAGE_EXTS, tuple)
-    assert settings.DEFAULT_IMAGE_EXTS == (".webp", ".jpg", ".jpeg", ".png", ".gif", ".avif")
+    assert settings.DEFAULT_IMAGE_EXTS == (
+        ".webp",
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".gif",
+        ".avif",
+    )
 
 
 @pytest.mark.unit

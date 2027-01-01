@@ -33,7 +33,11 @@ def test_filter_is_case_insensitive_for_path_extension():
 def test_custom_extensions_are_normalized_with_or_without_dot():
     image_filter = ImageExtensionFilter(["PNG", ".WebP"])
     accepted, rejected = image_filter.filter_urls(
-        ["https://example.test/a.png", "https://example.test/b.webp", "https://example.test/c.jpg"]
+        [
+            "https://example.test/a.png",
+            "https://example.test/b.webp",
+            "https://example.test/c.jpg",
+        ]
     )
     assert image_filter.allowed_exts == (".png", ".webp")
     assert accepted == ["https://example.test/a.png", "https://example.test/b.webp"]

@@ -33,7 +33,9 @@ def test_self_ping_calls_configured_render_url_and_uses_expected_interval(monkey
     monkeypatch.setattr(Configs, "RENDER_EXTERNAL_URL", "https://service.onrender.com")
     get_calls = []
     sleep_calls = []
-    monkeypatch.setattr(cron, "get", lambda url, timeout: get_calls.append((url, timeout)))
+    monkeypatch.setattr(
+        cron, "get", lambda url, timeout: get_calls.append((url, timeout))
+    )
 
     def stop_after_one_ping(seconds):
         sleep_calls.append(seconds)
@@ -73,6 +75,7 @@ def test_self_ping_does_not_make_http_request_when_render_url_is_empty(monkeypat
 @pytest.mark.integration
 def test_my_daily_task_calls_bot_runner(monkeypatch):
     import dl_bot.utils.cronjob.conjob as cron
+
     calls = []
     monkeypatch.setattr(cron, "dl_telegram", lambda: calls.append("started"))
     cron.my_daily_task()
@@ -82,8 +85,11 @@ def test_my_daily_task_calls_bot_runner(monkeypatch):
 @pytest.mark.integration
 def test_my_daily_task_swallows_and_logs_bot_startup_exception(monkeypatch):
     import dl_bot.utils.cronjob.conjob as cron
+
     errors = []
-    monkeypatch.setattr(cron, "dl_telegram", lambda: (_ for _ in ()).throw(RuntimeError("startup")))
+    monkeypatch.setattr(
+        cron, "dl_telegram", lambda: (_ for _ in ()).throw(RuntimeError("startup"))
+    )
     monkeypatch.setattr(cron.console, "error", errors.append)
     cron.my_daily_task()
     assert len(errors) == 1
@@ -94,6 +100,7 @@ def test_my_daily_task_swallows_and_logs_bot_startup_exception(monkeypatch):
 def test_importing_wsgi_module_does_not_start_server_or_background_threads(monkeypatch):
     pytest.importorskip("flask")
     import importlib
+
     module = importlib.import_module("dl_bot.wsgi")
     assert callable(module.self_ping)
     assert callable(module.dl_telegram)
@@ -118,6 +125,7 @@ def test_wsgi_executable_starts_bot_and_self_ping_threads_and_runs_flask(monkeyp
             self.target = target
             self.daemon = daemon
             thread_records.append((target, daemon))
+
         def start(self):
             thread_records.append(("started", self.target))
 
@@ -148,7 +156,13 @@ def test_self_ping_logs_http_errors_and_continues_until_next_cycle(monkeypatch):
     monkeypatch.setattr(Configs, "RENDER_EXTERNAL_URL", "https://service.onrender.com")
     errors = []
     sleep_calls = []
-    monkeypatch.setattr(cron, "get", lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("connection failed")))
+    monkeypatch.setattr(
+        cron,
+        "get",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            RuntimeError("connection failed")
+        ),
+    )
     monkeypatch.setattr(cron.console, "error", errors.append)
 
     def stop_after_first_cycle(seconds):

@@ -66,13 +66,24 @@ def test_save_offset_creates_parent_directory(tmp_path):
 
 
 @pytest.mark.unit
-def test_poll_messages_applies_offset_and_filters_chat_and_empty_text(fake_session_cls, fake_response_cls, tmp_path):
+def test_poll_messages_applies_offset_and_filters_chat_and_empty_text(
+    fake_session_cls, fake_response_cls, tmp_path
+):
     payload = {
         "result": [
-            {"update_id": 10, "message": {"chat": {"id": 123}, "text": "https://allowed.test"}},
-            {"update_id": 11, "message": {"chat": {"id": 999}, "text": "https://other.test"}},
+            {
+                "update_id": 10,
+                "message": {"chat": {"id": 123}, "text": "https://allowed.test"},
+            },
+            {
+                "update_id": 11,
+                "message": {"chat": {"id": 999}, "text": "https://other.test"},
+            },
             {"update_id": 12, "message": {"chat": {"id": 123}, "text": "   "}},
-            {"update_id": 13, "message": {"chat": {"id": 123}, "text": "/get https://allowed.test/2"}},
+            {
+                "update_id": 13,
+                "message": {"chat": {"id": 123}, "text": "/get https://allowed.test/2"},
+            },
         ]
     }
     poller = TelegramPoller("TOKEN", "123", offset_file=tmp_path / "offset")
@@ -93,20 +104,37 @@ def test_poll_messages_applies_offset_and_filters_chat_and_empty_text(fake_sessi
 
 
 @pytest.mark.unit
-def test_poll_messages_sends_saved_offset_to_telegram(fake_session_cls, fake_response_cls, tmp_path):
+def test_poll_messages_sends_saved_offset_to_telegram(
+    fake_session_cls, fake_response_cls, tmp_path
+):
     offset_file = tmp_path / "offset"
     offset_file.write_text("50", encoding="utf-8")
     poller = TelegramPoller("TOKEN", "123", offset_file=offset_file)
-    poller.session = fake_session_cls(responses=[fake_response_cls(payload={"result": []})])
+    poller.session = fake_session_cls(
+        responses=[fake_response_cls(payload={"result": []})]
+    )
     assert poller.poll_messages() == []
     assert poller.session.calls[0]["params"] == {"timeout": 25, "offset": 50}
 
 
 @pytest.mark.unit
-def test_poll_messages_saves_offset_for_updates_even_when_chat_is_not_allowed(fake_session_cls, fake_response_cls, tmp_path):
+def test_poll_messages_saves_offset_for_updates_even_when_chat_is_not_allowed(
+    fake_session_cls, fake_response_cls, tmp_path
+):
     poller = TelegramPoller("TOKEN", "123", offset_file=tmp_path / "offset")
     poller.session = fake_session_cls(
-        responses=[fake_response_cls(payload={"result": [{"update_id": 7, "message": {"chat": {"id": 999}, "text": "ignored"}}]})]
+        responses=[
+            fake_response_cls(
+                payload={
+                    "result": [
+                        {
+                            "update_id": 7,
+                            "message": {"chat": {"id": 999}, "text": "ignored"},
+                        }
+                    ]
+                }
+            )
+        ]
     )
     assert poller.poll_messages() == []
     assert poller.offset == 8
@@ -114,7 +142,9 @@ def test_poll_messages_saves_offset_for_updates_even_when_chat_is_not_allowed(fa
 
 
 @pytest.mark.unit
-def test_poll_messages_propagates_telegram_http_error(fake_session_cls, fake_response_cls):
+def test_poll_messages_propagates_telegram_http_error(
+    fake_session_cls, fake_response_cls
+):
     poller = TelegramPoller("TOKEN", "123")
     poller.session = fake_session_cls(responses=[fake_response_cls(status_code=401)])
     with pytest.raises(requests.HTTPError):
@@ -123,7 +153,9 @@ def test_poll_messages_propagates_telegram_http_error(fake_session_cls, fake_res
 
 
 @pytest.mark.integration
-def test_run_forever_handles_valid_url_sends_pdf_and_cleans_update_directory(monkeypatch, tmp_path):
+def test_run_forever_handles_valid_url_sends_pdf_and_cleans_update_directory(
+    monkeypatch, tmp_path
+):
     import dl_bot.triggers.telegram_poll as module
 
     poller = TelegramPoller("TOKEN", "123")
@@ -143,9 +175,15 @@ def test_run_forever_handles_valid_url_sends_pdf_and_cleans_update_directory(mon
         send_message=lambda text: calls.append(("message", text)),
         send_document=lambda path: calls.append(("document", path)),
     )
-    handle = lambda url, run_id: (calls.append(("handle", url, run_id)) or tmp_path / "x.pdf")
+    handle = lambda url, run_id: (
+        calls.append(("handle", url, run_id)) or tmp_path / "x.pdf"
+    )
     removed = []
-    monkeypatch.setattr(module.shutil, "rmtree", lambda path, ignore_errors=False: removed.append((str(path), ignore_errors)))
+    monkeypatch.setattr(
+        module.shutil,
+        "rmtree",
+        lambda path, ignore_errors=False: removed.append((str(path), ignore_errors)),
+    )
 
     with pytest.raises(KeyboardInterrupt):
         poller.run_forever(exporter=exporter, handle_url=handle)
@@ -198,7 +236,11 @@ def test_run_forever_reports_processing_error_and_still_cleans_directory(monkeyp
     poller.poll_messages = next_poll
     exporter = SimpleNamespace(send_message=sent.append, send_document=lambda *_: None)
     removed = []
-    monkeypatch.setattr(module.shutil, "rmtree", lambda path, ignore_errors=False: removed.append(str(path)))
+    monkeypatch.setattr(
+        module.shutil,
+        "rmtree",
+        lambda path, ignore_errors=False: removed.append(str(path)),
+    )
 
     def fail_handler(*_args):
         raise RuntimeError("scrape failed")
@@ -229,6 +271,11 @@ def test_run_forever_waits_three_seconds_after_request_error(monkeypatch):
     poller.poll_messages = next_poll
     monkeypatch.setattr(module.time, "sleep", sleeps.append)
     with pytest.raises(KeyboardInterrupt):
-        poller.run_forever(exporter=SimpleNamespace(send_message=lambda *_: None, send_document=lambda *_: None), handle_url=lambda *_: Path("x"))
+        poller.run_forever(
+            exporter=SimpleNamespace(
+                send_message=lambda *_: None, send_document=lambda *_: None
+            ),
+            handle_url=lambda *_: Path("x"),
+        )
     assert sleeps == [3]
     poller.close()

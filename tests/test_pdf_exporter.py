@@ -14,7 +14,11 @@ def test_list_numbered_images_sorts_numerically_and_ignores_unrelated_files(tmp_
         (image_dir / name).write_bytes(b"x")
     (image_dir / "4.webp").mkdir()
 
-    assert [p.name for p in list_numbered_images(image_dir)] == ["1.jpg", "2.webp", "10.webp"]
+    assert [p.name for p in list_numbered_images(image_dir)] == [
+        "1.jpg",
+        "2.webp",
+        "10.webp",
+    ]
 
 
 @pytest.mark.unit
@@ -23,11 +27,15 @@ def test_list_numbered_images_respects_custom_extensions(tmp_path):
     image_dir.mkdir()
     (image_dir / "0.png").write_bytes(b"x")
     (image_dir / "1.jpg").write_bytes(b"x")
-    assert [p.name for p in list_numbered_images(image_dir, exts=(".png",))] == ["0.png"]
+    assert [p.name for p in list_numbered_images(image_dir, exts=(".png",))] == [
+        "0.png"
+    ]
 
 
 @pytest.mark.unit
-def test_export_from_dir_converts_in_numeric_order_and_writes_pdf(tmp_path, monkeypatch):
+def test_export_from_dir_converts_in_numeric_order_and_writes_pdf(
+    tmp_path, monkeypatch
+):
     image_dir = tmp_path / "imgs"
     image_dir.mkdir()
     (image_dir / "10.webp").write_bytes(b"ten")

@@ -41,7 +41,9 @@ def test_export_result_represents_success_and_failure():
 
 @pytest.mark.unit
 def test_inbound_message_keeps_telegram_update_fields():
-    message = InboundMessage(update_id=123, chat_id="-10001", text="https://example.test")
+    message = InboundMessage(
+        update_id=123, chat_id="-10001", text="https://example.test"
+    )
     assert (message.update_id, message.chat_id, message.text) == (
         123,
         "-10001",

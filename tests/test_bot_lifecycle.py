@@ -9,7 +9,9 @@ from dl_bot.cli import dl_telegram as bot_entry
 def test_bot_entry_rejects_missing_token_or_chat_id(monkeypatch):
     monkeypatch.setattr(Configs, "TELEGRAM_BOT_TOKEN", "")
     monkeypatch.setattr(Configs, "TELEGRAM_CHAT_ID", "123")
-    with pytest.raises(ValueError, match="Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID"):
+    with pytest.raises(
+        ValueError, match="Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID"
+    ):
         bot_entry.dl_telegram()
 
 
@@ -22,14 +24,17 @@ def test_bot_entry_starts_poller_and_closes_poller_and_exporter(monkeypatch):
     class FakePoller:
         def __init__(self, **kwargs):
             calls.append(("poller-init", kwargs))
+
         def run_forever(self, **kwargs):
             calls.append(("run", kwargs))
+
         def close(self):
             calls.append(("poller-close",))
 
     class FakeExporter:
         def __init__(self, **kwargs):
             calls.append(("exporter-init", kwargs))
+
         def close(self):
             calls.append(("exporter-close",))
 
@@ -53,13 +58,21 @@ def test_bot_entry_closes_resources_even_when_polling_raises(monkeypatch):
     closed = []
 
     class FakePoller:
-        def __init__(self, **_kwargs): pass
-        def run_forever(self, **_kwargs): raise RuntimeError("poller failed")
-        def close(self): closed.append("poller")
+        def __init__(self, **_kwargs):
+            pass
+
+        def run_forever(self, **_kwargs):
+            raise RuntimeError("poller failed")
+
+        def close(self):
+            closed.append("poller")
 
     class FakeExporter:
-        def __init__(self, **_kwargs): pass
-        def close(self): closed.append("exporter")
+        def __init__(self, **_kwargs):
+            pass
+
+        def close(self):
+            closed.append("exporter")
 
     monkeypatch.setattr(bot_entry, "TelegramPoller", FakePoller)
     monkeypatch.setattr(bot_entry, "TelegramExporter", FakeExporter)

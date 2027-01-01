@@ -7,12 +7,16 @@ from dl_bot.plugins.exporters.http_file import HttpFileExporter
 
 
 @pytest.mark.unit
-def test_download_writes_binary_content_and_creates_parent_directories(tmp_path, fake_session_cls, fake_response_cls):
+def test_download_writes_binary_content_and_creates_parent_directories(
+    tmp_path, fake_session_cls, fake_response_cls
+):
     session = fake_session_cls(responses=[fake_response_cls(content=b"image-bytes")])
     destination = tmp_path / "nested" / "downloads" / "photo.webp"
     exporter = HttpFileExporter(timeout=7, session=session)
 
-    saved = exporter.download("https://cdn.test/photo.webp", destination, referer="https://page.test")
+    saved = exporter.download(
+        "https://cdn.test/photo.webp", destination, referer="https://page.test"
+    )
 
     assert saved == destination
     assert destination.read_bytes() == b"image-bytes"
@@ -27,7 +31,9 @@ def test_download_writes_binary_content_and_creates_parent_directories(tmp_path,
 
 
 @pytest.mark.unit
-def test_download_uses_empty_headers_when_referer_is_not_given(tmp_path, fake_session_cls, fake_response_cls):
+def test_download_uses_empty_headers_when_referer_is_not_given(
+    tmp_path, fake_session_cls, fake_response_cls
+):
     session = fake_session_cls(responses=[fake_response_cls(content=b"x")])
     exporter = HttpFileExporter(session=session)
     exporter.download("https://cdn.test/a.png", tmp_path / "a.png")
@@ -35,7 +41,9 @@ def test_download_uses_empty_headers_when_referer_is_not_given(tmp_path, fake_se
 
 
 @pytest.mark.unit
-def test_custom_user_agent_is_added_without_overwriting_existing_header(fake_session_cls):
+def test_custom_user_agent_is_added_without_overwriting_existing_header(
+    fake_session_cls,
+):
     session = fake_session_cls()
     session.headers["User-Agent"] = "existing-agent"
     HttpFileExporter(session=session, user_agent="custom-agent")
@@ -50,7 +58,9 @@ def test_custom_user_agent_is_set_when_not_already_present(fake_session_cls):
 
 
 @pytest.mark.unit
-def test_try_download_returns_success_result_for_downloaded_file(tmp_path, fake_session_cls, fake_response_cls):
+def test_try_download_returns_success_result_for_downloaded_file(
+    tmp_path, fake_session_cls, fake_response_cls
+):
     session = fake_session_cls(responses=[fake_response_cls(content=b"abc")])
     exporter = HttpFileExporter(session=session)
     result = exporter.try_download("https://cdn.test/a.png", tmp_path / "a.png")
@@ -61,10 +71,14 @@ def test_try_download_returns_success_result_for_downloaded_file(tmp_path, fake_
 
 
 @pytest.mark.unit
-def test_try_download_converts_http_error_into_failure_result(tmp_path, fake_session_cls, fake_response_cls):
+def test_try_download_converts_http_error_into_failure_result(
+    tmp_path, fake_session_cls, fake_response_cls
+):
     session = fake_session_cls(responses=[fake_response_cls(status_code=403)])
     exporter = HttpFileExporter(session=session)
-    result = exporter.try_download("https://cdn.test/blocked.png", tmp_path / "blocked.png")
+    result = exporter.try_download(
+        "https://cdn.test/blocked.png", tmp_path / "blocked.png"
+    )
     assert result.ok is False
     assert result.path is None
     assert result.status_code == 403
@@ -72,9 +86,13 @@ def test_try_download_converts_http_error_into_failure_result(tmp_path, fake_ses
 
 
 @pytest.mark.unit
-def test_try_download_converts_connection_error_into_failure_result(tmp_path, fake_session_cls):
+def test_try_download_converts_connection_error_into_failure_result(
+    tmp_path, fake_session_cls
+):
     session = fake_session_cls()
-    session.get = lambda *_args, **_kwargs: (_ for _ in ()).throw(requests.ConnectionError("offline"))
+    session.get = lambda *_args, **_kwargs: (_ for _ in ()).throw(
+        requests.ConnectionError("offline")
+    )
     exporter = HttpFileExporter(session=session)
     result = exporter.try_download("https://cdn.test/a.png", tmp_path / "a.png")
     assert result.ok is False

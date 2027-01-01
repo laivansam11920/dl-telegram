@@ -6,7 +6,9 @@ from dl_bot.cli import dl_telegram as bot_module
 
 
 @pytest.mark.integration
-def test_run_scrape_job_uses_playwright_results_filters_downloads_and_exports_pdf(monkeypatch, tmp_path):
+def test_run_scrape_job_uses_playwright_results_filters_downloads_and_exports_pdf(
+    monkeypatch, tmp_path
+):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(Configs, "TYPE_FORMAT", "webp")
     calls = []
@@ -14,7 +16,11 @@ def test_run_scrape_job_uses_playwright_results_filters_downloads_and_exports_pd
     class FakeCollector:
         def collect_image_urls(self, url):
             calls.append(("collect", url))
-            return ["https://cdn.test/a.webp", "https://cdn.test/b.html", "https://cdn.test/c.jpg"]
+            return [
+                "https://cdn.test/a.webp",
+                "https://cdn.test/b.html",
+                "https://cdn.test/c.jpg",
+            ]
 
     class FakeDownloader:
         def try_download(self, url, *, out, referer):
@@ -31,7 +37,9 @@ def test_run_scrape_job_uses_playwright_results_filters_downloads_and_exports_pd
             return Path(output)
 
     monkeypatch.setattr(bot_module, "PlaywrightDom", FakeCollector)
-    monkeypatch.setattr(bot_module, "CurlCffiDOM", lambda: pytest.fail("fallback should not run"))
+    monkeypatch.setattr(
+        bot_module, "CurlCffiDOM", lambda: pytest.fail("fallback should not run")
+    )
     monkeypatch.setattr(bot_module, "HttpFileExporter", FakeDownloader)
     monkeypatch.setattr(bot_module, "PdfExporter", FakePdfExporter)
 
@@ -40,14 +48,17 @@ def test_run_scrape_job_uses_playwright_results_filters_downloads_and_exports_pd
     assert result == Path("runs/55/out.pdf")
     assert calls[0] == ("collect", "https://page.test/gallery")
     assert [call[1] for call in calls if call[0] == "download"] == [
-        "https://cdn.test/a.webp", "https://cdn.test/c.jpg"
+        "https://cdn.test/a.webp",
+        "https://cdn.test/c.jpg",
     ]
     assert calls[-2][0] == "downloader-close"
     assert calls[-1] == ("pdf", Path("runs/55/imgs"), Path("runs/55/out.pdf"))
 
 
 @pytest.mark.integration
-def test_run_scrape_job_falls_back_to_curl_cffi_when_playwright_fails(monkeypatch, tmp_path):
+def test_run_scrape_job_falls_back_to_curl_cffi_when_playwright_fails(
+    monkeypatch, tmp_path
+):
     monkeypatch.chdir(tmp_path)
     calls = []
 
@@ -64,6 +75,7 @@ def test_run_scrape_job_falls_back_to_curl_cffi_when_playwright_fails(monkeypatc
         def try_download(self, _url, *, out, referer):
             Path(out).parent.mkdir(parents=True, exist_ok=True)
             Path(out).write_bytes(b"x")
+
         def close(self):
             calls.append(("closed",))
 
@@ -84,6 +96,7 @@ def test_run_scrape_job_falls_back_to_curl_cffi_when_playwright_fails(monkeypatc
 @pytest.mark.unit
 def test_dl_rejects_empty_url():
     from dl_bot.cli.main import dl
+
     with pytest.raises(ValueError, match="Missing URL"):
         dl("")
 
@@ -91,6 +104,7 @@ def test_dl_rejects_empty_url():
 @pytest.mark.unit
 def test_dl_requires_telegram_credentials(monkeypatch):
     from dl_bot.cli.main import dl
+
     monkeypatch.setattr(Configs, "TELEGRAM_BOT_TOKEN", "")
     monkeypatch.setattr(Configs, "TELEGRAM_CHAT_ID", "")
     with pytest.raises(ValueError, match="Missing TELEGRAM_BOT_TOKEN"):
@@ -127,6 +141,7 @@ def test_fast_flag_selects_html_collector_regression(monkeypatch, tmp_path):
     class FakeDownloader:
         def try_download(self, *_args, **_kwargs):
             pass
+
         def close(self):
             pass
 
@@ -136,10 +151,17 @@ def test_fast_flag_selects_html_collector_regression(monkeypatch, tmp_path):
             return Path(out)
 
     class FakeTelegram:
-        def __init__(self, **_kwargs): pass
-        def send_document(self, _path): pass
-        def send_message(self, _text): pass
-        def close(self): pass
+        def __init__(self, **_kwargs):
+            pass
+
+        def send_document(self, _path):
+            pass
+
+        def send_message(self, _text):
+            pass
+
+        def close(self):
+            pass
 
     monkeypatch.setattr(playwright_dom, "PlaywrightDom", BrowserCollector)
     monkeypatch.setattr(curl_cffi_dom, "CurlCffiDOM", HtmlCollector)

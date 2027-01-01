@@ -25,3 +25,13 @@ class InboundMessage:
     update_id: int
     chat_id: str
     text: str
+
+
+@dataclass
+class ImageCheckResult:
+    path: Path
+    ok: bool
+    reason: str = ""
+    has_alpha: bool = False
+    width_pt: float = 0.0
+    height_pt: float = 0.0

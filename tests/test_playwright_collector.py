@@ -40,10 +40,12 @@ def test_merge_urls_deduplicates_dom_urls():
 def test_merge_urls_appends_network_images_only_when_enabled():
     dom = ["/dom.png"]
     network = ["https://example.test/dom.png", "https://example.test/network.jpg"]
-    assert _merge_urls("https://example.test/", dom, network, include_network_tail=False) == [
-        "https://example.test/dom.png"
-    ]
-    assert _merge_urls("https://example.test/", dom, network, include_network_tail=True) == [
+    assert _merge_urls(
+        "https://example.test/", dom, network, include_network_tail=False
+    ) == ["https://example.test/dom.png"]
+    assert _merge_urls(
+        "https://example.test/", dom, network, include_network_tail=True
+    ) == [
         "https://example.test/dom.png",
         "https://example.test/network.jpg",
     ]
@@ -52,10 +54,18 @@ def test_merge_urls_appends_network_images_only_when_enabled():
 @pytest.mark.unit
 def test_network_tracker_keeps_only_image_content_types_and_deduplicates():
     tracker = NetworkImageTracker()
-    tracker._on_response(SimpleNamespace(headers={"content-type": "image/png"}, url="https://x/a"))
-    tracker._on_response(SimpleNamespace(headers={"content-type": "text/html"}, url="https://x/page"))
-    tracker._on_response(SimpleNamespace(headers={"content-type": "IMAGE/JPEG"}, url="https://x/b"))
-    tracker._on_response(SimpleNamespace(headers={"content-type": "image/png"}, url="https://x/a"))
+    tracker._on_response(
+        SimpleNamespace(headers={"content-type": "image/png"}, url="https://x/a")
+    )
+    tracker._on_response(
+        SimpleNamespace(headers={"content-type": "text/html"}, url="https://x/page")
+    )
+    tracker._on_response(
+        SimpleNamespace(headers={"content-type": "IMAGE/JPEG"}, url="https://x/b")
+    )
+    tracker._on_response(
+        SimpleNamespace(headers={"content-type": "image/png"}, url="https://x/a")
+    )
     assert tracker.urls == ["https://x/a", "https://x/b"]
 
 
@@ -126,13 +136,21 @@ def test_collect_image_urls_launches_browser_scrolls_extracts_and_closes(monkeyp
     context = FakePlaywrightContext(browser)
     monkeypatch.setattr(module, "sync_playwright", lambda: context)
 
-    options = CollectorOptions(container_selector="#gallery", goto_timeout_ms=4500, headless=False)
+    options = CollectorOptions(
+        container_selector="#gallery", goto_timeout_ms=4500, headless=False
+    )
     result = PlaywrightDom(options).collect_image_urls("https://example.test/page")
 
-    assert result == ["https://example.test/one.png", "https://cdn.example.test/two.jpg"]
+    assert result == [
+        "https://example.test/one.png",
+        "https://cdn.example.test/two.jpg",
+    ]
     assert context.launch_calls == [{"headless": False}]
     assert page.goto_calls == [
-        ("https://example.test/page", {"wait_until": "domcontentloaded", "timeout": 4500})
+        (
+            "https://example.test/page",
+            {"wait_until": "domcontentloaded", "timeout": 4500},
+        )
     ]
     assert len(page.evaluate_calls) == 2
     assert page.evaluate_calls[1][1] == ("#gallery",)
@@ -153,9 +171,16 @@ def test_collect_image_urls_can_include_network_tail(monkeypatch):
 
     def new_page_with_image_response():
         created = original_new_page()
+
         def attach_and_emit(event, callback):
             created.callbacks[event] = callback
-            callback(SimpleNamespace(headers={"content-type": "image/jpeg"}, url="https://cdn.test/net.jpg"))
+            callback(
+                SimpleNamespace(
+                    headers={"content-type": "image/jpeg"},
+                    url="https://cdn.test/net.jpg",
+                )
+            )
+
         created.on = attach_and_emit
         return created
 

@@ -119,6 +119,7 @@ def dl(
             pdf_path.unlink(missing_ok=True)
 
         import shutil
+
         shutil.rmtree(work_dir, ignore_errors=True)
 
         exporter_t.close()

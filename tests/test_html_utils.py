@@ -15,9 +15,14 @@ def test_get_html_fetches_text_without_proxy(monkeypatch, fake_response_cls):
     import dl_bot.utils.html.get_html as html_module
 
     calls = []
+
     class FakeSession:
-        def __enter__(self): return self
-        def __exit__(self, *_args): return None
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
         def get(self, url, **kwargs):
             calls.append((url, kwargs))
             return fake_response_cls(text="<html>body</html>")
@@ -34,9 +39,14 @@ def test_get_html_prefers_https_proxy_over_all_proxy(monkeypatch, fake_response_
     import dl_bot.utils.html.get_html as html_module
 
     captured = {}
+
     class FakeSession:
-        def __enter__(self): return self
-        def __exit__(self, *_args): return None
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
         def get(self, url, **kwargs):
             captured.update(url=url, **kwargs)
             return fake_response_cls(text="ok")

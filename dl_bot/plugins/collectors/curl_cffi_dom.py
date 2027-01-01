@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from urllib.parse import urljoin
+from typing import Optional
 
 from bs4 import BeautifulSoup
 from curl_cffi import requests as cffi_requests
@@ -36,6 +37,7 @@ class CurlCffiDOM:
         timeout: float = 20.0,
         referer: str | None = None,
     ) -> HTML:
+
         headers = {"Referer": referer} if referer else None
         resp = cffi_requests.get(
             page_url,
@@ -65,8 +67,9 @@ class CurlCffiDOM:
         html: HTML,
         base_url: str,
         *,
-        container_selector: str | None = None,
+        container_selector: Optional[str] = None,
     ) -> list[str]:
+
         soup = BeautifulSoup(html, "html.parser")
         root = soup.select_one(container_selector) if container_selector else soup
         if root is None:

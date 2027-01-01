@@ -6,7 +6,9 @@ from dl_bot.plugins.exporters.telegram import TelegramExporter
 
 
 @pytest.mark.unit
-def test_send_message_posts_expected_payload_and_timeout(fake_session_cls, fake_response_cls):
+def test_send_message_posts_expected_payload_and_timeout(
+    fake_session_cls, fake_response_cls
+):
     session = fake_session_cls(responses=[fake_response_cls()])
     exporter = TelegramExporter("TEST_TOKEN", "-100123", timeout=9)
     exporter.session = session
@@ -24,7 +26,9 @@ def test_send_message_posts_expected_payload_and_timeout(fake_session_cls, fake_
 
 
 @pytest.mark.unit
-def test_send_document_posts_file_and_optional_caption(tmp_path, fake_session_cls, fake_response_cls):
+def test_send_document_posts_file_and_optional_caption(
+    tmp_path, fake_session_cls, fake_response_cls
+):
     document = tmp_path / "result.pdf"
     document.write_bytes(b"pdf-data")
     session = fake_session_cls(responses=[fake_response_cls()])
@@ -41,7 +45,9 @@ def test_send_document_posts_file_and_optional_caption(tmp_path, fake_session_cl
 
 
 @pytest.mark.unit
-def test_send_document_omits_caption_when_not_provided(tmp_path, fake_session_cls, fake_response_cls):
+def test_send_document_omits_caption_when_not_provided(
+    tmp_path, fake_session_cls, fake_response_cls
+):
     document = tmp_path / "result.pdf"
     document.write_bytes(b"pdf")
     session = fake_session_cls(responses=[fake_response_cls()])
